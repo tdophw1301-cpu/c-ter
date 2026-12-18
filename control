@@ -1,0 +1,9 @@
+Package: com.futur3sn0w.ccaster
+Name: CCAster (iOS 12 port)
+Version: 0.2.2~ios12.1
+Architecture: iphoneos-arm64
+Description: iOS 18-inspired editable Control Center experience (iOS 12 port work-in-progress).
+Maintainer: futur3sn0w
+Author: futur3sn0w
+Section: Tweaks
+Depends: firmware (>= 12.0), firmware (<< 13.0), mobilesubstrate, preferenceloader
