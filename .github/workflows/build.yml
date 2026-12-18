@@ -1,48 +1,50 @@
-name: Build iOS 12 DEB
+name: Build CCAster iOS 12
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main, master ]
-    paths:
-      - '**.xm'
-      - '**.m'
-      - '**.h'
-      - 'Makefile'
-      - 'control'
-      - 'prefs/**'
-      - '.github/workflows/build-deb.yml'
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    # Use GitHub's standard hosted runner label.
     runs-on: macos-14
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
 
-      - name: Install build tools
+    env:
+      THEOS: ${{ github.workspace }}/theos
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
         run: |
           brew update
           brew install dpkg ldid
 
       - name: Install Theos
         run: |
-          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
-          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
-          echo "$HOME/theos/bin" >> "$GITHUB_PATH"
+          git clone --recursive https://github.com/theos/theos.git "$THEOS"
+          git clone https://github.com/theos/sdks.git "$THEOS/sdks"
 
-      - name: Install iOS SDK headers
+      - name: Build Debian package
         run: |
-          git clone https://github.com/theos/sdks.git "$HOME/theos/sdks"
-
-      - name: Build package
-        run: |
-          make clean
+          make clean || true
           make package FINALPACKAGE=1
 
-      - name: Upload DEB artifact
+      - name: Upload DEB package
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: CCAster-iOS12-DEB
-          path: packages/*.deb
-          if-no-files-found: error
+          name: CCAster-iOS12-deb
+          path: |
+            packages/*.deb
+            *.deb
+          if-no-files-found: warn
+          retention-days: 14
